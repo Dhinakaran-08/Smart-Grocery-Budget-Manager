@@ -1,0 +1,103 @@
+{% extends "base3.html" %}
+{% block title %}Register{% endblock %}
+{% block content %}
+
+<div class="auth-header text-center mb-4">
+  <h2 class="title"><center><strong>Create Account</strong></center></h2>
+</div>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}
+    <div class="alert alert-danger text-center">
+      {{ form.non_field_errors }}
+    </div>
+  {% endif %}
+
+  <div class="row row-space">
+    <div class="col-2">
+      <div class="input-group">
+        <label class="label"><strong>Email *</strong></label>
+        {{ form.email }}
+        {% if form.email.errors %}
+          <small class="text-danger">{{ form.email.errors.0 }}</small>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-2">
+      <div class="input-group">
+        <label class="label"><strong>Full Name *</strong></label>
+        {{ form.full_name }}
+        {% if form.full_name.errors %}
+          <small class="text-danger">{{ form.full_name.errors.0 }}</small>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row row-space">
+    <div class="col-2">
+      <div class="input-group">
+        <label class="label"><strong>Phone *</strong></label>
+        {{ form.phone_number }}
+        {% if form.phone_number.errors %}
+          <small class="text-danger">{{ form.phone_number.errors.0 }}</small>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-2">
+      <div class="input-group">
+        <label class="label"><strong>Role *</strong></label>
+        {{ form.role }}
+        {% if form.role.errors %}
+          <small class="text-danger">{{ form.role.errors.0 }}</small>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  
+  <div class="input-group">
+    <label class="label"><strong>Family Group (only for members) *</strong></label>
+    {{ form.family_group }}
+    {% if form.family_group.errors %}
+      <small class="text-danger">{{ form.family_group.errors.0 }}</small>
+    {% endif %}
+  </div>
+
+  <div class="row row-space">
+    <div class="col-2">
+      <div class="input-group">
+        <label class="label"><strong>Password *</strong></label>
+        {{ form.password1 }}
+        <small class="text-muted">At least 8 characters</small>
+        {% if form.password1.errors %}
+          <small class="text-danger">{{ form.password1.errors.0 }}</small>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-2">
+      <div class="input-group">
+        <label class="label"><strong>Confirm Password *</strong></label>
+        {{ form.password2 }}
+        {% if form.password2.errors %}
+          <small class="text-danger">{{ form.password2.errors.0 }}</small>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn--radius-2 btn--blue ">
+    Register
+  </button>
+</form>
+
+<div class="text-center mt-6">
+  <span class="text-muted">Already have an account?</span>
+  <a href="{% url 'accounts:login' %}" class="text-primary fw-bold">
+    Login here
+  </a>
+</div>
+{% endblock %}

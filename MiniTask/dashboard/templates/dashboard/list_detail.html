@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}User-history{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <h2><strong>{{ list.name }} </strong>({{ list.date }})</h2>
+  <p><strong>Total Spent in this List: </strong><u>{{total_spent}}</u></p>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Product</th><th>Qty</th><th>Price</th><th>Status</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for purchase in list.purchase_set.all %}
+        <tr>
+          <td>{{ purchase.product.name }}</td>
+          <td>{{ purchase.quantity }}</td>
+          <td>₹{{ purchase.product.price|floatformat:2 }}</td>
+          <td>
+            {% if purchase.is_purchased %}
+              ✅ Purchased
+            {% else %}
+              ⏳ Planning
+            {% endif %}
+          </td>
+         <td>
+            {% if not purchase.is_purchased and not list.is_completed %}
+              <div class="d-flex align-items-center" style="gap: 0.5rem;">
+                <form method="post"
+                      action="{% url 'dashboard:mark_purchased' purchase.id %}"
+                      class="mark-done-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-success">Done</button>
+                </form>
+                <button type="button"
+                        class="btn btn-sm btn-warning edit-btn"
+                        data-id="{{ purchase.id }}"
+                        data-category="{{ purchase.product.category.name }}"
+                        data-name="{{ purchase.product.name }}"
+                        data-price="{{ purchase.product.price }}"
+                        data-qty="{{ purchase.quantity }}">
+                  Edit
+                </button>
+                <form method="post"
+                      action="{% url 'dashboard:delete_purchase' purchase.id %}"
+                      class="delete-form">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                </form>
+              </div>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if not list.is_completed %}
+    <form method="post"
+          action="{% url 'dashboard:complete_list' list.id %}"
+          class="complete-form m-0">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary">
+        Complete Shopping Trip
+      </button>
+    </form>
+  {% else %}
+    <div class="alert alert-success mt-3">
+      This shopping trip is completed.
+    </div>
+  {% endif %}
+</div>
+
+<script>
+document.querySelectorAll(".mark-done-form").forEach(form => {
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    fetch(form.action, {
+      method: "POST",
+      body: new FormData(form)
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        Swal.fire("Done ✅", data.message, "success")
+          .then(() => location.reload());
+      } else {
+        Swal.fire("Budget Exceeded ❌", data.message, "warning");
+      }
+    });
+  });
+});
+</script>
+<script>
+document.querySelectorAll(".delete-form").forEach(form => {
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+    fetch(form.action, {
+      method: "POST",
+      body: new FormData(form)
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        Swal.fire("Deleted 🗑️", data.message, "success")
+          .then(() => location.reload());
+      } else {
+        Swal.fire("Error ❌", "Could not delete item", "error");
+      }
+    });
+  });
+});
+</script>
+<script>
+document.querySelectorAll(".edit-btn").forEach(button => {
+  button.addEventListener("click", function() {
+    const purchaseId = this.dataset.id;
+    const category = this.dataset.category;
+    const name = this.dataset.name;
+    const price = this.dataset.price;
+    const qty = this.dataset.qty;
+
+    Swal.fire({
+      title: 'Edit Quantity',
+      html: `
+        <p><strong>Category:</strong> ${category}</p>
+        <p><strong>Item:</strong> ${name}</p>
+        <p><strong>Price:</strong> ₹${price}</p>
+        <input id="qty-input" type="number" min="1" value="${qty}" class="form-control">
+      `,
+      focusConfirm: false,
+      showCancelButton: true,
+      confirmButtonText: 'Edit',
+      preConfirm: () => {
+        const newQty = document.getElementById('qty-input').value;
+        if (!newQty || newQty <= 0) {
+          Swal.showValidationMessage('Quantity must be greater than 0');
+        }
+        return newQty;
+      }
+    }).then(result => {
+      if (result.isConfirmed) {
+        fetch(`/dashboard/purchase/${purchaseId}/edit/`, {
+          method: "POST",
+          headers: { "X-CSRFToken": "{{ csrf_token }}" },
+          body: new URLSearchParams({ quantity: result.value })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            Swal.fire("Updated ✅", data.message, "success")
+              .then(() => location.reload());
+          } else {
+            Swal.fire("Error ❌", "Could not update quantity", "error");
+          }
+        });
+      }
+    });
+  });
+});
+</script>
+<script>
+document.querySelectorAll(".complete-form").forEach(form => {
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    fetch(form.action, {
+      method: "POST",
+      body: new FormData(form)
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        Swal.fire({
+          icon: "success",
+          title: "Completed ✅",
+          text: data.message
+        }).then(() => {
+          window.location.href = "{% url 'dashboard:user_dashboard' %}";
+        });
+      } else {
+        Swal.fire({
+          icon: "warning",
+          title: "Cannot Complete ❌",
+          text: data.message
+        });
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

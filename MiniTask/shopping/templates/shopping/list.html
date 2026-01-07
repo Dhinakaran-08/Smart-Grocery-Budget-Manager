@@ -1,0 +1,39 @@
+{% extends "base2.html" %}
+{% load static %}
+
+{% block title %}Create-list{% endblock %}
+
+{% block content %}
+<div class="card shadow p-4">
+  <div class="auth-header text-center mb-3">
+    <h2>Welcome User</h2>
+    <p>Create a new list</p>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div class="mb-3">
+      <label for="{{ form.name.id_for_label }}" class="form-label">List name:</label>
+      {{ form.name }}
+    </div>
+
+    <div class="mb-3">
+      <label for="{{ form.date.id_for_label }}" class="form-label">Date</label>
+      {{ form.date }}
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Create</button>
+  </form>
+
+  <div class="form-text-link text-center mt-3">
+    Return to Dashboard? <a href="{% url 'dashboard:user_dashboard' %}">Back</a>
+  </div>
+</div>
+{% endblock %}

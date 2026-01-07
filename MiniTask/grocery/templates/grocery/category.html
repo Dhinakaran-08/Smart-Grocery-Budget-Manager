@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="m-0"><strong><i>Category Items</i></strong></h2>
+    </div>
+  <table class="table table-bordered">
+    <thead class="table-dark">
+      <tr>
+        <th>ITEMS</th>
+        <th>IMAGE</th>
+        <th>DESCRIPTION</th>
+        <th>PRICE</th>
+        <th>ACTION</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for product in products %}
+      <tr>
+        <td>{{ product.name }}</td>
+        <td><img src="{{ product.image.url }}" height="100" width="150"></td>
+        <td>{{ product.description }}</td>
+        <td>{{ product.price }}</td>
+        <td>
+          <button class="btn btn-success buy-btn" data-id="{{ product.id }}">Add</button>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="modal fade" id="buyModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" id="buyModalContent"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".buy-btn").forEach(btn => {
+    btn.addEventListener("click", function () {
+      const productId = this.dataset.id;
+      fetch(`/shopping/buy/${productId}/`)
+        .then(res => res.text())
+        .then(html => {
+          document.getElementById("buyModalContent").innerHTML = html;
+          $('#buyModal').modal('show');
+        });
+    });
+  });
+  document.addEventListener("submit", function (e) {
+    if (!e.target.matches("#purchaseForm")) return;
+    e.preventDefault();
+    const form = e.target;
+    fetch(form.action, {
+      method: "POST",
+      body: new FormData(form),
+      headers: {
+        "X-Requested-With": "XMLHttpRequest"
+      }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        Swal.fire({
+          icon: "success",
+          title: data.message,
+          timer: 1500,
+          showConfirmButton: false
+        }).then(() => {
+          $('#buyModal').modal('hide');
+        });
+      } else {
+        Swal.fire("Error", "Validation failed", "error");
+      }
+    })
+    .catch(() => {
+      Swal.fire("Error", "Server error", "error");
+    });
+  });
+});
+</script>
+{% endblock %}

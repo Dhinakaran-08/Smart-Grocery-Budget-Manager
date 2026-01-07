@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}User's Detail{% endblock %}
+{% block content %}
+<div class="container mt-4">
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h3 class="card-title mb-3">
+        👤 <strong><i>{{ member.full_name }}’s Details</i></strong>
+      </h3>
+
+      <div class="row">
+        <div class="col-md-6">
+          <p><strong>Email:</strong> {{ member.email }}</p>
+          <p><strong>Monthly Budget:</strong>
+            <span class="text-primary">₹{{ member.monthly_budget }}</span>
+          </p>
+        </div>
+        <div class="col-md-6">
+          <p><strong>Total Spent:</strong>
+            <span class="text-danger">₹{{ total_spent }}</span>
+          </p>
+          <p><strong>Remaining Balance:</strong>
+            <span class="text-success">₹{{ remaining_balance }}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-dark text-white">
+      <h5 class="mb-0">🛒 Purchase History</h5>
+    </div>
+
+    <div class="card-body p-0">
+      <table class="table table-hover">
+        <thead class="table-light">
+          <tr>
+            <th>Category</th>
+            <th>Item</th>
+            <th class="text-center">Qty</th>
+            <th class="text-end">Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for purchase in purchases %}
+            <tr>
+              <td>
+                  {{ purchase.product.category.name }}
+              </td>
+              <td>{{ purchase.product.name }}</td>
+              <td class="text-center">{{ purchase.quantity }}</td>
+              <td class="text-end">₹{{ purchase.product.price }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="4" class="text-center text-muted py-4">
+                No purchases yet
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TechBlogs Admin{% endblock %}</title>
+
+  <!-- Bootstrap core CSS -->
+  <link href="{% static 'vendor/fontawesome-free/css/all.min.css' %}" rel="stylesheet" type="text/css">
+  <link href="{% static 'css/sb-admin-2.min.css' %}" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+
+  {% block extra_css %}
+    <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden; 
+    }
+    #wrapper {
+      height: 100%;
+      display: flex;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1020; 
+    }
+    .header-welcome {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .role-text {
+        color: #f90ce1;
+    }
+    </style>
+    {% endblock %}
+
+</head>
+
+<body id="page-top">
+  <!-- Page Wrapper -->
+  <div id="wrapper">
+
+    <!-- Sidebar -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+
+      <!-- Sidebar - Brand -->
+      <a class="sidebar-brand d-flex align-items-center justify-content-center" href="#">
+        <div class="sidebar-brand-icon rotate-n-15">
+          <i class="fas fa-laugh-wink"></i>
+        </div>
+        <div class="sidebar-brand-text mx-3">TECHBLOGS</div>
+      </a>
+
+      <hr class="sidebar-divider my-0">
+
+      <!-- Nav Items -->
+      <li class="nav-item active">
+        {% if request.user.role == "head" %}
+          <a class="nav-link" href="{% url 'dashboard:head_dashboard' %}">
+            <i class="fas fa-fw fa-tachometer-alt"></i>
+            <span>Head Dashboard</span>
+          </a>
+        {% else %}
+          <a class="nav-link" href="{% url 'dashboard:user_dashboard' %}">
+            <i class="fas fa-fw fa-tachometer-alt"></i>
+            <span>User Dashboard</span>
+          </a>
+        {% endif %}
+      </li>
+
+
+      <li class="nav-item active">
+        <a class="nav-link" href="{% url 'shopping:list' %}" data-bs-toggle="modal" data-bs-target="#createListModal">
+          <i class="fas fa-fw fa-tachometer-alt"></i>
+          <span>Create a New List</span>
+        </a>
+      </li>
+
+      <li class="nav-item active">
+        <a class="nav-link" href="{% url 'grocery:list' %}">
+          <i class="fas fa-fw fa-tachometer-alt"></i>
+          <span>View Groceries</span>
+        </a>
+      </li>
+      
+      <hr class="sidebar-divider">
+      <div class="sidebar-heading">Admin</div>
+
+    </ul>
+    <!-- End of Sidebar -->
+
+    <!-- Content Wrapper -->
+    <div id="content-wrapper" class="d-flex flex-column">
+      <div id="content">
+
+       <!-- Topbar -->
+        <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+
+            <!-- Left spacer (search / empty) -->
+            <div class="d-none d-sm-inline-block ml-md-3">
+                <!-- keep empty or search -->
+            </div>
+
+            <!-- Center welcome -->
+            <div class="mx-auto header-welcome">
+                {% if request.user.role == "head" %}
+                    <h5><strong>Welcome, <span class="role-text">Head</span></strong></h5>
+                {% else %}
+                    <h5><strong>Welcome, <span class="role-text">User</span></strong></h5>
+                {% endif %}
+            </div>
+
+            <!-- Right user info -->
+            <ul class="navbar-nav ml-auto align-items-center">
+                <li class="nav-item me-3">
+                    <span class="fw-bold">
+                        <i class="fas fa-user-circle me-2"></i>
+                        <strong>{{ user.full_name }} :</strong> 
+                    </span>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{% url 'accounts:logout' %}"
+                      class="btn btn-danger btn-sm d-flex align-items-center px-3">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        <!-- End of Topbar -->
+
+
+        <!-- Main Content -->
+        <div class="container-fluid">
+          {% block content %}{% endblock %}
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <footer class="sticky-footer bg-white">
+        <div class="container my-auto">
+          <div class="copyright text-center my-auto">
+            <span>Copyright © TechBlogs 2025</span>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Bootstrap core JavaScript -->
+  <script src="{% static 'vendor/jquery/jquery.min.js' %}"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+
+  <!-- Core plugin JavaScript -->
+  <script src="{% static 'vendor/jquery-easing/jquery.easing.min.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Custom scripts for all pages -->
+  <script src="{% static 'js/sb-admin-2.min.js' %}"></script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

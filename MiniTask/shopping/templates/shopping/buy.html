@@ -1,0 +1,28 @@
+<form id="purchaseForm" method="post" action="{% url 'shopping:buy' product.id %}">
+  {% csrf_token %}
+
+  <div class="modal-header">
+    <h5>Add Product</h5>
+    <button type="button" class="close" data-dismiss="modal">&times;</button>
+  </div>
+
+  <div class="modal-body text-center">
+    <img src="{{ product.image.url }}" class="img-fluid mb-2" style="max-height:150px">
+    <h5>{{ product.name }}</h5>
+    <p class="text-success">₹{{ product.price }}</p>
+
+    <div class="form-group ">
+      <label>Quantity</label>
+      {{ form.quantity }}
+    </div>
+
+    <div class="form-group  ">
+      <label>Shopping List</label>
+      {{ form.shopping_list }}
+    </div>
+  </div>
+
+  <div class="modal-footer">
+    <button type="submit" class="btn btn-primary">Add to List</button>
+  </div>
+</form>

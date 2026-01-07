@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}groceries List{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <h2 class="m-0"><strong><i>All grocery</i></strong></h2>
+    </div>
+    <table class="table table-bordered " id="grocery_table">
+        <thead class="table-dark">
+            <tr>
+                <th>CATEGORY</th>
+                <th>IMAGE</th>
+                <th>DESCRIPTION</th>
+                <th>ACTION</th>
+            </tr>
+        </thead>
+        <tbody>
+          {% for item in categories %}
+            <tr>
+                <td><strong>{{ item.name }}</strong></td>
+                <td><img src="{{ item.grocery_picture.url }}" height="100px" width="150px"></td>
+                <td>{{ item.description }}</td>
+                <td>
+                <a href="{% url 'grocery:category' item.id %}" class="btn btn-sm btn-info">View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5">No groceries found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
